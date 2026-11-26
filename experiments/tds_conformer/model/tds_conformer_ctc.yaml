@@ -1,0 +1,20 @@
+# @package _global_
+module:
+  _target_: experiments.tds_conformer.model.TDSConformerCTCModule
+  in_features: 528
+  mlp_features: [384]
+  block_channels: [24, 24, 24, 24]
+  kernel_width: 32
+  conformer_dim: 256
+  num_heads: 4
+  ffn_dim: 512
+  num_layers: 2
+  conformer_kernel: 15
+  dropout: 0.1
+  chunk_frames: 128
+  chunk_batch_size: 8
+
+datamodule:
+  _target_: emg2qwerty.lightning.WindowedEMGDataModule
+  window_length: 8000
+  padding: [1800, 200]
