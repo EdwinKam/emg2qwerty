@@ -11,7 +11,7 @@ This course project is built upon the emg2qwerty work from Meta. The first secti
 |---|---|---|
 | Verify the setup or reproduce the reference | [TDS baseline](benchmarks/tds_baseline/) | **25.07% test CER** in the sweep rerun. This is the Colab default. |
 | Try our best measured offline model | [TDS + BiGRU](benchmarks/tds_bigru_offline/) | **22.50% test CER** on the same held-out session. The backward GRU uses future frames. |
-| Explore bounded attention after TDS | [TDS + Conformer](experiments/tds_conformer/) | New research experiment; CER, GPU memory, and full-session runtime have not yet been measured. |
+| Explore bounded attention after TDS | [TDS + Conformer](experiments/tds_conformer/) | Compare the 128-frame run with the 256-frame follow-up using validation CER. |
 | Test whether more context helps | [Width-48 TDS](experiments/tds_longer_context/) | Tests **1.536 s** of context. A result has yet to be recorded in this repository. |
 | Reproduce the completed comparison | [Context and depth sweep](experiments/tds_context_depth/) | Four cases. The width-32 baseline won on validation. |
 
