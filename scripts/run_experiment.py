@@ -287,11 +287,16 @@ def main(argv: list[str] | None = None) -> None:
         args.epochs = experiment.epochs
     if args.smoke:
         args.epochs = 1
-    if args.output_root is not None:
-        run_name = f"{experiment.name}-seed{args.seed}" + ("-smoke" if args.smoke else "")
-        args.output = args.output_root / run_name
-    if not args.check_data and args.output is None:
-        parser.error("--output or --output-root is required")
+    git = ["git", "-C", str(REPO)]
+    if not args.check_data:
+        if args.output_root is None and args.output is None:
+            parser.error("--output or --output-root is required")
+        commit = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+        if args.output_root is not None:
+            run_name = f"{experiment.name}-seed{args.seed}-{commit[:12]}"
+            if args.smoke:
+                run_name += "-smoke"
+            args.output = args.output_root / run_name
     if args.plan:
         commands = {
             case.name: case_command(experiment, case, data, args.output.resolve() / case.name, args)
@@ -308,7 +313,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.epochs <= 0:
         parser.error("--epochs must be positive")
     output = args.output.resolve()
-    git = ["git", "-C", str(REPO)]
     try:
         relative_experiment = experiment.path.relative_to(REPO)
     except ValueError:
@@ -326,7 +330,7 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit("Commit tracked changes before launching the sweep.")
     print("Checking session files and recording provenance.", flush=True)
     manifest = {
-        "commit": subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip(),
+        "commit": commit,
         "platform": platform.platform(),
         "python": platform.python_version(),
         "epochs": args.epochs,

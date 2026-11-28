@@ -10,11 +10,11 @@ from scripts.run_experiment import REPO, case_command, read_experiment, split_se
 @pytest.mark.parametrize(
     "manifest,expected",
     [
-        ("experiments/tds_longer_context/experiment.yaml", [("tds-4x48", 4, 48, 1024, False)]),
-        ("benchmarks/tds_baseline/experiment.yaml", [("tds-4x32", 4, 32, 0, False)]),
-        ("benchmarks/tds_bigru_offline/experiment.yaml", [("tds-bigru", 4, 32, 0, True)]),
+        ("experiments/tds_longer_context.yaml", [("tds-4x48", 4, 48, 1024, False)]),
+        ("experiments/tds_baseline.yaml", [("tds-4x32", 4, 32, 0, False)]),
+        ("experiments/tds_bigru_offline.yaml", [("tds-bigru", 4, 32, 0, True)]),
         (
-            "experiments/tds_context_depth/experiment.yaml",
+            "experiments/tds_context_depth.yaml",
             [
                 ("tds-4x32", 4, 32, 0, False),
                 ("tds-4x16", 4, 16, 0, False),
@@ -53,3 +53,22 @@ def test_experiment_configs_preserve_the_recorded_protocol(manifest, expected):
             assert config.module.dropout == 0.1
         else:
             assert config.module._target_.endswith(".TDSConvCTCModule")
+
+
+def test_cnn_bigru_manifest_matches_archived_setup():
+    experiment = read_experiment(REPO / "experiments" / "cnn_bigru.yaml")
+    (case,) = experiment.cases
+    args = Namespace(seed=experiment.seed, epochs=experiment.epochs, accelerator="cpu", smoke=False)
+    command = case_command(experiment, case, Path("/data"), Path("/output"), args)
+    with initialize_config_dir(config_dir=str(REPO / "config"), version_base=None):
+        config = compose(config_name="base", overrides=command[6:])
+    assert config.module._target_.endswith(".CNNBiGRUCTCModule")
+    assert list(config.module.mlp_features) == [128]
+    assert config.module.conv_features == 128
+    assert config.module.kernel_width == 5
+    assert config.module.hidden_size == 128
+    assert config.module.num_layers == 2
+    assert config.module.dropout == 0.1
+    assert config.trainer.max_epochs == 40
+    assert config.batch_size == 32
+    assert config.seed == 1501

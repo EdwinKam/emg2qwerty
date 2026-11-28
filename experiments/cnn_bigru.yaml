@@ -1,0 +1,26 @@
+id: cnn-bigru
+title: Compact CNN with a bidirectional GRU
+split: single_user
+seed: 1501
+epochs: 40
+overrides:
+  - transforms=log_spectrogram
+  - optimizer=adam
+  - lr_scheduler=linear_warmup_cosine_annealing
+  - decoder=ctc_greedy
+  - batch_size=32
+  - num_workers=2
+cases:
+  cnn-bigru:
+    frontend_context_ms: 64
+    overrides:
+      - model=cnn_bigru_ctc
+      - module.in_features=528
+      - module.mlp_features=[128]
+      - module.conv_features=128
+      - module.kernel_width=5
+      - module.hidden_size=128
+      - module.num_layers=2
+      - module.dropout=0.1
+      - datamodule.window_length=8000
+      - datamodule.padding=[1800,200]

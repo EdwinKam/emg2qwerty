@@ -12,8 +12,8 @@ else:
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     manifests = {
-        "context-depth": "tds_context_depth/experiment.yaml",
-        "longer-context": "tds_longer_context/experiment.yaml",
+        "context-depth": "tds_context_depth.yaml",
+        "longer-context": "tds_longer_context.yaml",
     }
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--experiment", choices=manifests, default="context-depth")

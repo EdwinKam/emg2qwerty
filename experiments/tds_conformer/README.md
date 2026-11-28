@@ -23,5 +23,6 @@ frames) or `experiments/tds_conformer/experiment_256.yaml` (256 frames) and
 full-session evaluation before a 40-epoch run; the shared smoke mode skips
 full-session testing. Do not treat truncated sessions as comparable to the
 baseline. Full-session TDS and spectrogram memory still grows with recording
-length even though attention is chunked. Results, runtime and GPU memory are
-not yet measured. Save checkpoints before releasing a Colab runtime.
+length even though attention is chunked. See the [run record](../results/tds_conformer/)
+for the saved archive and verification status. Save checkpoints before
+releasing a Colab runtime.
